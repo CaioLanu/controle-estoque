@@ -1,0 +1,6 @@
+# Configuração do Bun para o projeto
+# https://bun.sh/docs/runtime/configuration
+
+[install]
+# Salva exato nas dependências
+save-exact = true
