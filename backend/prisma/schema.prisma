@@ -4,66 +4,75 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
+  url = env("DATABASE_URL")
 }
 
 model User {
-  id        String    @id @default(uuid())
-  email     String    @unique
-  name      String
-  password  String
-  role      Role      @default(USER)
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  accounts  Account[]
-  sessions  Session[]
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  image         String?
+  password      String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  role          Role      @default(USER)
+  accounts      Account[]
+  sessions      Session[]
 }
 
 model Session {
-  id        String   @id @default(uuid())
-  userId    String
+  id        String   @id @default(cuid())
+  expiresAt DateTime
   token     String   @unique
   createdAt DateTime @default(now())
-  updatedAt DateTime @default(now())
-  expiresAt DateTime
+  updatedAt DateTime @updatedAt
   ipAddress String?
   userAgent String?
+  userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
 }
 
 model Account {
-  id                String   @id @default(uuid())
-  userId            String
-  provider          String
-  providerAccountId String
-  access_token      String?
-  refresh_token     String?
-  expires_at        Int?
-  token_type        String?
-  scope             String?
-  id_token          String?
-  created_at        DateTime @default(now())
-  updated_at        DateTime @default(now())
-  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id           String   @id @default(cuid())
+  userId       String
+  providerId   String
+  accountId    String
+  access_token String?
+  refresh_token String?
+  expires_at   Int?
+  token_type   String?
+  scope        String?
+  id_token     String?
+  password     String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @default(now())
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@unique([provider, providerAccountId])
+  @@unique([accountId, providerId])
   @@index([userId])
 }
 
+model VerificationToken {
+  id         String   @id @default(cuid())
+  identifier String
+  token      String
+  expiresAt  DateTime
+
+  @@unique([identifier, token])
+}
+
 model Produto {
-  id           String   @id @default(uuid())
+  id           String   @id @default(cuid())
   nome         String
   codigo       String   @unique
   precoInicial Decimal  @db.Decimal(10, 2)
   precoFinal   Decimal  @db.Decimal(10, 2)
   estoque      Int
-  lucrosSemana Json     @default("[]")
+  lucrosSemana Json
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
-
-  @@index([codigo])
 }
 
 enum Role {

@@ -1,211 +1,147 @@
 # Estrutura do Projeto - Controle de Estoque
 
-O projeto está dividido em dois diretórios principais: **backend** e **frontend**.
+O projeto é dividido em dois diretórios principais: `backend/` e `frontend/`.
 
 ## Visão Geral
 
 ```
 controle-estoque/
-├── backend/              # API, banco de dados, autenticação
-├── frontend/             # Interface do usuário
-├── docker-compose.yml    # Banco de dados
-└── docs/                 # Documentação
+├── backend/                  # Backend: API, database, auth
+│   ├── prisma/               # Schema e migrations do banco
+│   ├── src/
+│   │   ├── app/              # Next.js API routes
+│   │   │   └── api/          # Endpoints da API
+│   │   ├── lib/              # Shared: Prisma, auth, utils, calculos
+│   │   └── schemas/          # Validação Zod (compartilhado)
+│   ├── tests/                # Testes
+│   └── package.json
+│
+├── frontend/                 # Frontend: UI, componentes, páginas
+│   ├── app/                  # Next.js App Router (páginas)
+│   │   ├── (dashboard)/      # Dashboard (protegido)
+│   │   ├── login/            # Login page
+│   │   ├── produtos/         # Gestão de produtos
+│   │   └── relatorios/       # Relatórios
+│   ├── src/
+│   │   ├── components/       # Componentes React
+│   │   │   ├── ui/           # Botões, cards, inputs
+│   │   │   ├── forms/        # Formulários
+│   │   │   └── charts/       # Gráficos (Recharts)
+│   │   └── charts/           # Gráficos
+│   └── package.json
+│
+└── docker-compose.yml        # PostgreSQL container
 ```
 
----
+## Backend (`backend/`)
 
-## Backend (`/backend`)
+Responsável por:
+- API REST (`/api/*`)
+- Banco de dados (PostgreSQL + Prisma)
+- Autenticação (better-auth)
+- Regras de negócio
+- Validação com Zod
 
-Responsável pela API REST, autenticação, banco de dados e regras de negócio.
-
-### Estrutura
+### Estrutura do Backend
 
 ```
 backend/
 ├── prisma/
-│   └── schema.prisma       # Schema do banco de dados
+│   ├── schema.prisma         # Schema do banco
+│   └── migrations/           # Migrations
 ├── src/
 │   ├── app/
-│   │   └── api/
-│   │   ├── auth/           # Rotas de autenticação
-│   │   │   └── [...all]/route.ts
-│   │   └── produtos/       # CRUD de produtos
-│   │       ├── route.ts
-│   │       └── [id]/route.ts
+│   │   └── api/              # API routes (Next.js)
+│   │       ├── auth/         # Autenticação
+│   │       ├── produtos/     # CRUD produtos
+│   │       ├── relatorios/   # Relatórios
+│   │       └── health/       # Health check
 │   ├── lib/
-│   │   ├── prisma.ts       # Cliente Prisma
-│   │   ├── auth.ts         # Configuração better-auth
-│   │   └── calculos.ts     # Funções de cálculo
+│   │   ├── prisma.ts         # Prisma client
+│   │   ├── auth.ts           # Config better-auth
+│   │   ├── calculos.ts       # Mediana, cálculos
+│   │   └── utils.ts          # Utils gerais
 │   └── schemas/
-│       └── produto.ts      # Validações Zod
-├── .env                    # Variáveis de ambiente
-├── .env.example            # Exemplo de env
-└── package.json
+│       ├── auth.schema.ts    # Schema auth
+│       └── product.schema.ts # Schema produtos
+└── tests/
 ```
 
-### Scripts Disponíveis
+## Frontend (`frontend/`)
 
-```bash
-cd backend
-npm install              # Instalar dependências
-npm run dev              # Iniciar desenvolvimento
-npm run db:migrate       # Rodar migrations
-npm run db:studio        # Prisma Studio
-npm run db:generate      # Gerar Prisma Client
-```
+Responsável por:
+- Interface do usuário
+- Componentes React
+- Gráficos (Recharts)
+- Consumo da API
 
-### Endpoints da API
-
-| Método | Endpoint | Descrição |
-|--------|----------|-----------|
-| POST | `/api/auth/register` | Registro |
-| POST | `/api/auth/login` | Login |
-| POST | `/api/auth/logout` | Logout |
-| GET | `/api/produtos` | Listar produtos |
-| POST | `/api/produtos` | Criar produto |
-| PUT | `/api/produtos/:id` | Atualizar produto |
-| DELETE | `/api/produtos/:id` | Excluir produto |
-
----
-
-## Frontend (`/frontend`)
-
-Responsável pela interface do usuário, páginas e componentes visuais.
-
-### Estrutura
+### Estrutura do Frontend
 
 ```
 frontend/
-├── app/
-│   ├── layout.tsx          # Layout root
-│   ├── page.tsx            # Landing page
-│   ├── globals.css         # Estilos globais
-│   ├── login/
-│   │   └── page.tsx        # Página de login
-│   ├── registro/
-│   │   └── page.tsx        # Página de registro
-│   ├── dashboard/
-│   │   └── page.tsx        # Dashboard
-│   ├── produtos/
-│   │   └── page.tsx        # Gestão de produtos
-│   └── relatorios/
-│       └── page.tsx        # Relatórios
+├── app/                      # Next.js pages
+│   ├── (dashboard)/          # Dashboard (protegido)
+│   ├── login/                # Login page
+│   ├── registro/             # Registro
+│   ├── produtos/             # Produtos
+│   └── relatorios/           # Relatórios
 ├── src/
-│   └── components/
-│       ├── Navbar.tsx
-│       ├── Sidebar.tsx
-│       ├── ProductTable.tsx
-│       ├── ProductForm.tsx
-│       └── charts/
-│           ├── StockChart.tsx
-│           └── ProfitChart.tsx
+│   ├── components/
+│   │   ├── ui/               # Button, Card, Input
+│   │   ├── forms/            # Formulários
+│   │   └── charts/           # Gráficos
+│   └── charts/               # Config de gráficos
 └── package.json
 ```
 
-### Scripts Disponíveis
+## Separação de Responsabilidades
 
-```bash
-cd frontend
-npm install              # Instalar dependências
-npm run dev              # Iniciar desenvolvimento (localhost:3000)
-npm run build            # Build de produção
-npm run start            # Start produção
-```
+| Camada | Backend | Frontend |
+|--------|---------|----------|
+| **Onde** | `backend/` | `frontend/` |
+| **Prisma** | Sim | Não |
+| **API Routes** | Sim | Não |
+| **Auth Config** | Sim | Não |
+| **Componentes React** | Não | Sim |
+| **UI/UX** | Não | Sim |
+| **Schemas Zod** | Sim (shared) | Importa do backend |
 
-### Páginas
+## Scripts Comuns
 
-| Página | Rota | Descrição |
-|--------|------|-----------|
-| Landing | `/` | Página inicial de acesso |
-| Login | `/login` | Autenticação |
-| Registro | `/registro` | Criação de conta |
-| Dashboard | `/dashboard` | Visão geral |
-| Produtos | `/produtos` | Gerenciamento |
-| Relatórios | `/relatorios` | Gráficos e métricas |
-
----
-
-## Docker
-
-```yaml
-# docker-compose.yml
-services:
-  postgres:     # PostgreSQL 16
-  pgadmin:      # Interface web do banco
-```
-
-### Comandos
-
-```bash
-docker-compose up -d        # Iniciar containers
-docker-compose down         # Parar containers
-docker-compose ps           # Ver status
-```
-
----
-
-## Fluxo de Desenvolvimento
-
-### 1. Inicializar Banco de Dados
-
-```bash
-# Raiz do projeto
-docker-compose up -d
-```
-
-### 2. Configurar Backend
-
+### Backend
 ```bash
 cd backend
-npm install
-cp .env.example .env
-npm run db:generate
-npm run db:migrate
-npm run dev
+bun run dev          # Iniciar dev server
+bun run db:migrate   # Rodar migrations
+bun run db:studio    # Prisma Studio
 ```
 
-### 3. Configurar Frontend
-
+### Frontend
 ```bash
 cd frontend
-npm install
-npm run dev
+bun run dev          # Iniciar dev server (3000)
+bun run build        # Build production
 ```
 
-### 4. Acessar Aplicação
+## Docker
+```bash
+# Subir PostgreSQL
+docker-compose up -d
 
-- **Frontend:** http://localhost:3000
-- **pgAdmin:** http://localhost:5050
-
----
+# Derrubar
+docker-compose down
+```
 
 ## Variáveis de Ambiente
 
 ### Backend (`.env`)
-
-```env
-DATABASE_URL="postgresql://postgres:postgres@localhost:5432/estoque?schema=public"
-AUTH_SECRET="sua-chave-secreta"
-NEXT_PUBLIC_APP_URL="http://localhost:3001"
+```bash
+DATABASE_URL="postgresql://..."
+AUTH_SECRET="..."
+AUTH_TOKEN_EXPIRES_IN="1h"
 ```
 
-### Frontend (`.env`)
-
-```env
-NEXT_PUBLIC_API_URL="http://localhost:3001/api"
+### Frontend (`.env.local`)
+```bash
+NEXT_PUBLIC_API_URL="http://localhost:3001"
 ```
-
----
-
-## Resumo da Separação
-
-| Responsabilidade | Backend | Frontend |
-|-----------------|---------|----------|
-| API REST | ✅ | ❌ |
-| Banco de dados | ✅ | ❌ |
-| Autenticação | ✅ | ❌ |
-| Validações (Zod) | ✅ | ❌ |
-| Interface UI | ❌ | ✅ |
-| Componentes visuais | ❌ | ✅ |
-| Landing page | ❌ | ✅ |
-| Gráficos | ❌ | ✅ |

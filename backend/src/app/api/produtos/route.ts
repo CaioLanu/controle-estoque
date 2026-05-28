@@ -25,6 +25,7 @@ export async function POST(request: Request) {
         ...validated,
         precoInicial: validated.precoInicial.toString(),
         precoFinal: validated.precoFinal.toString(),
+        lucrosSemana: [],
       },
     });
 

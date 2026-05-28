@@ -1,5 +1,6 @@
 import { PrismaClient } from '@prisma/client';
 import { hash } from 'bcryptjs';
+import { exit } from 'process';
 
 const prisma = new PrismaClient();
 
@@ -84,7 +85,7 @@ async function main() {
   // Create 10 products for each user
   let totalProducts = 0;
   for (const user of users) {
-    const userName = user.name.toLowerCase().replace(' ', '-');
+    const userName = (user.name || 'user').toLowerCase().replace(' ', '-');
     const products = generateProducts(userName, user.id);
 
     for (const product of products) {
@@ -107,13 +108,13 @@ async function main() {
   console.log(`\n🎉 Seed completed!`);
   console.log(`   - Users: ${users.length}`);
   console.log(`   - Products: ${totalProducts}`);
-  console.log(`   - Login credentials: user1@test.com / password123`);
+  console.log(`   - Login credentials: user1@test.com / 33`);
 }
 
 main()
   .catch((e) => {
     console.error('❌ Seed failed:', e);
-    process.exit(1);
+    exit(1);
   })
   .finally(async () => {
     await prisma.$disconnect();
